@@ -7,12 +7,14 @@ import { Button, ButtonLink, ConfirmDialog, useToast } from "@/components/ui";
 import { api } from "@/lib/api-client";
 import type { OrderStatus } from "@/lib/types";
 
-export function OrderActions({ id, status }: { id: string; status: OrderStatus }) {
+export function OrderActions({ id, status, paid, delivered }: { id: string; status: OrderStatus; paid: boolean; delivered: boolean }) {
   const router = useRouter();
   const toast = useToast();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const missing = [!paid && "pagamento 100% pago", !delivered && "etapa “Entregue” marcada"].filter(Boolean).join(" e ");
 
   function change(next: OrderStatus) {
     setError(null);
@@ -45,7 +47,8 @@ export function OrderActions({ id, status }: { id: string; status: OrderStatus }
         ) : (
           <>
             {status === "NAO_INICIADO" && <Button variant="navy" className="w-full" disabled={pending} onClick={() => change("PENDENTE")}>Iniciar produção</Button>}
-            <Button className="w-full" disabled={pending} onClick={() => change("CONCLUIDO")}><Check size={16} />Marcar como concluído</Button>
+            <Button className="w-full" disabled={pending || !!missing} aria-describedby={missing ? "conclude-hint" : undefined} onClick={() => change("CONCLUIDO")}><Check size={16} />Marcar como concluído</Button>
+            {missing && <p id="conclude-hint" className="text-xs font-semibold text-muted">Para concluir, falta: {missing}.</p>}
           </>
         )}
         <Button variant="outline" disabled={pending} onClick={() => setConfirmDelete(true)} className="w-full border-crimson text-crimson-ink hover:bg-crimson-soft"><Trash2 size={16} />Excluir pedido</Button>

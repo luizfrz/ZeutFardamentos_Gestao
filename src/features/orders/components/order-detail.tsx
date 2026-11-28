@@ -87,7 +87,7 @@ export async function OrderDetail({ params }: { params: Promise<{ id: string }> 
             )}
           </Card>
 
-          <OrderActions id={order.id} status={order.status} />
+          <OrderActions id={order.id} status={order.status} paid={order.paymentStatus === "PAGO"} delivered={order.stages.includes("ENTREGUE")} />
 
           <Payments order={order} />
 
