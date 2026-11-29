@@ -36,7 +36,7 @@ export async function OrderDetail({ params }: { params: Promise<{ id: string }> 
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
         <div className="min-w-0 space-y-6">
-          <ProductionStages key={order.stages.join()} id={order.id} stages={order.stages} />
+          <ProductionStages key={order.stages.join()} id={order.id} stages={order.stages} status={order.status} />
 
           <Card className="p-6">
             <CardTitle icon={<ImageIcon size={20} />}>Imagens</CardTitle>

@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 import { Card, CardTitle, cx, useToast } from "@/components/ui";
 import { api } from "@/lib/api-client";
 import { STAGES } from "@/lib/stages";
+import type { OrderStatus } from "@/lib/types";
 
 const ICON: Record<string, LucideIcon> = {
   ARQUIVO: FileText, ENVIO_IMPRESSAO: Printer, IMPRESSAO: PrinterCheck, SUBLIMADO: Flame,
@@ -41,7 +42,7 @@ export function StageStepper({ done, onToggle, disabled }: { done: string[]; onT
   );
 }
 
-export function ProductionStages({ id, stages }: { id: string; stages: string[] }) {
+export function ProductionStages({ id, stages, status }: { id: string; stages: string[]; status: OrderStatus }) {
   const router = useRouter();
   const toast = useToast();
   const [pending, start] = useTransition();
@@ -53,10 +54,11 @@ export function ProductionStages({ id, stages }: { id: string; stages: string[] 
     setDone(next);
     start(async () => {
       try {
-        await api.orders.setStages(id, next);
+        const order = await api.orders.setStages(id, next);
         const s = STAGES.find((x) => x.key === key)!;
         // Envio p/ Impressão não tem aviso no canto: o aviso dela fica acima do título do pedido.
         if ("notice" in s) { if (next.includes(key)) toast.success(s.notice, "Etapa marcada no pedido."); else toast.success(`${s.label} desmarcada`); }
+        if (status !== "CONCLUIDO" && order.status === "CONCLUIDO") toast.success("Pedido concluído", "Pagamento 100% e entrega confirmados.");
         router.refresh();
       }
       catch (e) { setDone(prev); toast.error("Não foi possível atualizar a etapa", (e as Error).message); }
@@ -66,7 +68,7 @@ export function ProductionStages({ id, stages }: { id: string; stages: string[] 
   return (
     <Card className="p-6">
       <CardTitle icon={<Factory size={20} />}>Etapas de produção</CardTitle>
-      <p className="mt-1 text-xs font-semibold text-muted">Opcional. Ao concluir o pedido, todas as etapas são marcadas.</p>
+      <p className="mt-1 text-xs font-semibold text-muted">Com “Entregue” marcada e o pagamento 100% pago, o pedido é concluído automaticamente e todas as etapas são marcadas.</p>
       <StageStepper done={done} onToggle={toggle} disabled={pending} />
     </Card>
   );

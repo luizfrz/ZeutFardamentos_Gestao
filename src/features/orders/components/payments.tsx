@@ -17,9 +17,14 @@ export function Payments({ order }: { order: Order }) {
   const [error, setError] = useState<string | null>(null);
   const { totalValue, paidTotal, paymentStatus, payments } = order;
 
-  async function run(fn: () => Promise<unknown>, ok: string) {
+  async function run(fn: () => Promise<Order>, ok: string) {
     setBusy(true); setError(null);
-    try { await fn(); toast.success(ok, "Os pagamentos do pedido foram atualizados."); setAmount(""); router.refresh(); }
+    try {
+      const updated = await fn();
+      toast.success(ok, "Os pagamentos do pedido foram atualizados.");
+      if (order.status !== "CONCLUIDO" && updated.status === "CONCLUIDO") toast.success("Pedido concluído", "Pagamento 100% e entrega confirmados.");
+      setAmount(""); router.refresh();
+    }
     catch (e) { setError(e instanceof ApiError ? e.message : "Não foi possível salvar o pagamento"); }
     finally { setBusy(false); }
   }
