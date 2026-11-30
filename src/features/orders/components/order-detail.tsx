@@ -75,6 +75,7 @@ export async function OrderDetail({ params }: { params: Promise<{ id: string }> 
                 <div className="font-extrabold">{order.deliveryDate ? formatWeekday(order.deliveryDate) : "Sem prazo definido"}</div>
                 <div className={cx("text-sm font-semibold", order.daysLeft <= 5 && order.status !== "CONCLUIDO" ? "text-crimson-ink" : "text-muted")}>
                   {order.status === "CONCLUIDO" ? `Entregue em ${order.deliveredAt && formatDate(order.deliveredAt)}`
+                    : order.stages.includes("ENTREGUE") ? "Pedido entregue"
                     : !order.deliveryDate ? "Edite o pedido para definir a data"
                     : `${order.daysLeft < 0 ? `Atrasado ${-order.daysLeft} dias` : `Faltam ${order.daysLeft} dias`}`}
                 </div>
